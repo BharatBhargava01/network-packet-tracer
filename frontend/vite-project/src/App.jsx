@@ -65,8 +65,6 @@ function App() {
   return (
     <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
       <h1>Advanced Network Packet Tracer</h1>
-      <p>Master's Level Project - Simulating Link Layer Noise, Checksums & ARQ/FEC</p>
-
       <div style={{ display: "flex", gap: "20px", marginBottom: "20px" }}>
         <div style={{ padding: "10px", border: "1px solid #ccc", borderRadius: "5px" }}>
           <h3>Control Panel</h3>
