@@ -2,41 +2,71 @@ import React from "react";
 
 function PacketView({ packets, mode }) {
   return (
-    <div style={{ padding: "10px", border: "1px solid #ccc", borderRadius: "5px" }}>
-      <h3>Live Packet View</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {packets.map((p, i) => (
-          <div key={i} style={{ 
-            padding: "10px", 
-            border: `2px solid ${p.isValid ? 'green' : (mode === 'UDP' && p.corrections > 0 ? 'purple' : 'red')}`, 
-            borderRadius: "5px",
-            background: "#fff"
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", paddingBottom: "5px", marginBottom: "5px" }}>
-              <strong>Seq: {p.seq}</strong>
-              <span style={{ color: p.isValid ? 'green' : 'red', fontWeight: "bold" }}>
-                {p.status}
-              </span>
-            </div>
-            <div style={{ fontSize: "12px", fontFamily: "monospace" }}>
-              <div><span style={{ color: "gray" }}>Original Text:</span> {p.originalText}</div>
-              <div><span style={{ color: "gray" }}>Transmitted Bits:</span> {p.transmittedPayload.slice(0, 32)}...</div>
-              <div><span style={{ color: "gray" }}>Received Bits:</span> {p.receivedPayload.slice(0, 32)}...</div>
-              {p.errorsInjected > 0 && <div style={{ color: "red" }}>Errors Injected: {p.errorsInjected} bit(s)</div>}
-              
-              <div style={{ marginTop: "5px", paddingTop: "5px", borderTop: "1px dashed #eee" }}>
-                <div><span style={{ color: "gray" }}>Sender Checksum:</span> {p.checksum}</div>
-                <div><span style={{ color: "gray" }}>Receiver Checksum:</span> <span style={{ color: p.isValid ? 'green' : 'red'}}>{p.receivedChecksum}</span></div>
-                {mode === "UDP" && <div style={{ color: "purple" }}>Hamming Corrections: {p.corrections}</div>}
+    <div className="glass-panel" style={{ height: "100%" }}>
+      <h3 className="panel-title">Live Packet Feed</h3>
+      <div className="packet-list">
+        {packets.map((p, i) => {
+          let statusClass = "invalid";
+          let badgeClass = "error";
+          
+          if (p.isValid) {
+            statusClass = "valid";
+            badgeClass = "success";
+          } else if (mode === 'UDP' && p.corrections > 0) {
+            statusClass = "corrected";
+            badgeClass = "corrected";
+          }
+
+          return (
+            <div key={i} className={`packet-card ${statusClass}`}>
+              <div className="packet-header">
+                <div className="packet-seq">SEQ: {p.seq}</div>
+                <div className={`badge ${badgeClass}`}>
+                  {p.status}
+                </div>
               </div>
               
-              <div style={{ marginTop: "5px", paddingTop: "5px", borderTop: "1px dashed #eee", fontWeight: "bold" }}>
-                <span style={{ color: "gray" }}>Decoded Text:</span> <span style={{ color: p.isValid ? "green" : "red" }}>{p.decodedText}</span>
+              <div className="packet-grid mono-text">
+                <div className="packet-data-block">
+                  <span className="data-label">Transmitted Payload</span>
+                  <span className="data-value">{p.transmittedPayload.slice(0, 32)}...</span>
+                </div>
+                <div className="packet-data-block">
+                  <span className="data-label">Received Payload</span>
+                  <span className="data-value">{p.receivedPayload.slice(0, 32)}...</span>
+                </div>
+                
+                <div className="packet-data-block">
+                  <span className="data-label">Sender Checksum</span>
+                  <span className="data-value">{p.checksum}</span>
+                </div>
+                <div className="packet-data-block">
+                  <span className="data-label">Receiver Checksum</span>
+                  <span className={`data-value ${p.isValid ? 'color-green' : 'color-red'}`}>
+                    {p.receivedChecksum}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="packet-footer">
+                <div>
+                  {p.errorsInjected > 0 && <span className="badge error" style={{ marginRight: '8px' }}>{p.errorsInjected} Errors Injected</span>}
+                  {mode === "UDP" && p.corrections > 0 && <span className="badge corrected">{p.corrections} Corrections</span>}
+                </div>
+                <div className="decoded-text">
+                  <span className="data-label" style={{ marginRight: "8px" }}>Decoded:</span>
+                  <span className={p.isValid ? "color-green" : "color-red"}>{p.decodedText}</span>
+                </div>
               </div>
             </div>
+          );
+        })}
+        {packets.length === 0 && (
+          <div style={{ textAlign: "center", padding: "40px", color: "var(--text-muted)" }}>
+            <div style={{ fontSize: "2rem", marginBottom: "16px", opacity: 0.5 }}>📡</div>
+            <div>No packets captured yet. Enter a payload and transmit.</div>
           </div>
-        ))}
-        {packets.length === 0 && <div style={{ color: "gray", fontStyle: "italic" }}>No packets captured yet. Send a message to start.</div>}
+        )}
       </div>
     </div>
   );
